@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>N.E.X.I.S.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #05080c;
+    --panel: #0b131c;
+    --panel-2: #0e1a24;
+    --line: rgba(66,201,240,0.16);
+    --cyan: #35c9f0;
+    --cyan-dim: #1d5a70;
+    --amber: #ffb238;
+    --text: #e7f3fa;
+    --text-dim: #6e8898;
+    --danger: #ff5d5d;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0; height:100%; background:var(--bg); color:var(--text);
+    font-family:'Rajdhani',sans-serif;
+    overflow:hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body{
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 34px 34px;
+    background-position: center;
+  }
+  #app{
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: env(safe-area-inset-top,0) 14px env(safe-area-inset-bottom,0);
+    position:relative;
+  }
+
+  /* ---------- HEADER ---------- */
+  header{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 16px 4px 10px;
+    border-bottom: 1px solid var(--line);
+    flex-shrink:0;
+  }
+  .brand{
+    font-family:'Orbitron', sans-serif;
+    font-weight:700;
+    letter-spacing: 4px;
+    font-size: 20px;
+    color: var(--text);
+    text-shadow: 0 0 14px rgba(53,201,240,0.55);
+  }
+  .brand small{
+    display:block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:9px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    font-weight:400;
+    margin-top:2px;
+  }
+  .header-right{ display:flex; align-items:center; gap:10px; }
+  #voice-btn{
+    width:34px; height:34px; border-radius:50%; flex-shrink:0;
+    border:1px solid var(--cyan-dim);
+    background: var(--panel);
+    color: var(--cyan);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+  }
+  #voice-btn svg{ width:16px; height:16px; }
+  #voice-btn .icon-off{ display:none; }
+  #voice-btn.muted{ color: var(--text-dim); border-color: #2a3a44; }
+  #voice-btn.muted .icon-on{ display:none; }
+  #voice-btn.muted .icon-off{ display:block; }
+  #settings-btn{
+    width:34px; height:34px; border-radius:50%; flex-shrink:0;
+    border:1px solid var(--cyan-dim);
+    background: var(--panel);
+    color: var(--cyan);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+  }
+  #settings-btn svg{ width:16px; height:16px; }
+  #settings-btn.active{ background: rgba(53,201,240,0.18); box-shadow:0 0 12px rgba(53,201,240,0.3); }
+  #settings-panel{
+    position:fixed; inset:0; z-index:50;
+    background: rgba(3,6,9,0.92);
+    backdrop-filter: blur(3px);
+    display:none; align-items:flex-end; justify-content:center;
+  }
+  #settings-panel.open{ display:flex; }
+  .settings-body{ padding-top:6px; }
+  .settings-label{
+    display:block; font-family:'IBM Plex Mono', monospace;
+    font-size:9px; letter-spacing:1.5px; color:var(--text-dim);
+    margin: 14px 0 6px;
+  }
+  .settings-body input{
+    width:100%; background: var(--panel-2);
+    border:1px solid var(--line); border-radius:10px;
+    padding: 11px 13px; color: var(--text);
+    font-family:'IBM Plex Mono', monospace; font-size:13px;
+    outline:none;
+  }
+  .settings-body input:focus{ border-color: var(--cyan-dim); }
+  .settings-note{
+    font-family:'Rajdhani', sans-serif; font-size:12.5px; line-height:1.4;
+    color: var(--text-dim); margin-top:14px;
+  }
+  .settings-actions{ display:flex; gap:10px; margin-top:16px; }
+  .settings-actions button{
+    flex:1; padding:11px; border-radius:10px; cursor:pointer;
+    font-family:'Rajdhani', sans-serif; font-weight:600; font-size:14px; letter-spacing:0.5px;
+  }
+  #settings-save{ background: var(--cyan); border:none; color:#04121a; }
+  #settings-clear{ background:transparent; border:1px solid var(--line); color: var(--text-dim); }
+
+  #path-btn{
+    width:34px; height:34px; border-radius:50%; flex-shrink:0;
+    border:1px solid var(--cyan-dim);
+    background: var(--panel);
+    color: var(--cyan);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+  }
+  #path-btn svg{ width:16px; height:16px; }
+  #path-btn.active{ background: rgba(53,201,240,0.18); box-shadow:0 0 12px rgba(53,201,240,0.3); }
+
+  #path-panel{
+    position:fixed; inset:0; z-index:50;
+    background: rgba(3,6,9,0.92);
+    backdrop-filter: blur(3px);
+    display:none;
+    align-items:flex-end;
+    justify-content:center;
+  }
+  #path-panel.open{ display:flex; }
+  .path-panel-inner{
+    width:100%; max-width:760px;
+    max-height:86vh;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-bottom:none;
+    border-radius: 18px 18px 0 0;
+    padding: 16px 16px calc(16px + env(safe-area-inset-bottom,0));
+    display:flex; flex-direction:column;
+    box-shadow: 0 -10px 40px rgba(0,0,0,0.5);
+  }
+  .path-head{ display:flex; align-items:flex-start; justify-content:space-between; flex-shrink:0; }
+  .path-title{
+    font-family:'Orbitron', sans-serif; font-weight:700;
+    font-size:14px; letter-spacing:2px; color:var(--cyan);
+  }
+  .path-title small{
+    display:block; font-family:'IBM Plex Mono', monospace;
+    font-size:9px; letter-spacing:1.5px; color:var(--text-dim);
+    font-weight:400; margin-top:3px;
+  }
+  #path-close{
+    width:30px; height:30px; border-radius:50%; flex-shrink:0;
+    border:1px solid var(--line); background:transparent; color:var(--text-dim);
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+  #path-close svg{ width:14px; height:14px; }
+  .path-progress{ display:flex; align-items:center; gap:10px; margin: 14px 0 10px; flex-shrink:0; }
+  .path-progress-bar{
+    flex:1; height:6px; border-radius:4px; background: rgba(53,201,240,0.12); overflow:hidden;
+  }
+  #path-progress-fill{ height:100%; width:0%; background: var(--cyan); box-shadow:0 0 8px var(--cyan); transition: width .3s; }
+  #path-progress-label{ font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:1px; color:var(--text-dim); white-space:nowrap; }
+  .path-list{ overflow-y:auto; flex:1; padding-right:2px; }
+  .path-phase{
+    font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:2px;
+    color: var(--amber); margin: 16px 0 8px;
+  }
+  .path-phase:first-child{ margin-top:2px; }
+  .path-item{
+    display:flex; align-items:flex-start; gap:10px;
+    padding: 9px 4px; border-bottom: 1px solid rgba(66,201,240,0.08);
+    cursor:pointer;
+  }
+  .path-check{
+    width:19px; height:19px; border-radius:5px; flex-shrink:0; margin-top:1px;
+    border: 1px solid var(--cyan-dim);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .path-check svg{ width:12px; height:12px; opacity:0; stroke:#04121a; }
+  .path-item.done .path-check{ background:var(--cyan); border-color:var(--cyan); }
+  .path-item.done .path-check svg{ opacity:1; }
+  .path-item-text{ font-size:14.5px; font-weight:500; line-height:1.35; }
+  .path-item.done .path-item-text{ color: var(--text-dim); text-decoration: line-through; }
+  .path-foot{
+    flex-shrink:0; margin-top:10px; padding-top:10px; border-top:1px solid var(--line);
+    font-family:'IBM Plex Mono', monospace; font-size:10px; color:var(--text-dim); letter-spacing:0.5px;
+  }
+
+  .status-pill{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    padding: 6px 12px;
+    border: 1px solid var(--cyan-dim);
+    border-radius: 20px;
+    color: var(--cyan);
+    display:flex; align-items:center; gap:7px;
+    white-space:nowrap;
+  }
+  .status-dot{
+    width:7px; height:7px; border-radius:50%;
+    background: var(--cyan);
+    box-shadow: 0 0 8px var(--cyan);
+    animation: blink 1.6s ease-in-out infinite;
+  }
+  @keyframes blink{ 0%,100%{opacity:1;} 50%{opacity:.35;} }
+  .status-pill.speaking{ color: var(--amber); border-color: #7a5a1f; }
+  .status-pill.speaking .status-dot{ background:var(--amber); box-shadow:0 0 8px var(--amber); }
+  .status-pill.error{ color: var(--danger); border-color: #6b2b2b; }
+  .status-pill.error .status-dot{ background:var(--danger); box-shadow:0 0 8px var(--danger); animation:none; }
+
+  /* ---------- CORE ---------- */
+  .core-wrap{
+    flex:1;
+    min-height:0;
+    display:flex; align-items:center; justify-content:center;
+    padding: 18px 0 8px;
+    position:relative;
+  }
+  canvas#core{ width: 260px; height:260px; }
+  .core-label{
+    position:absolute;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:3px;
+    color: var(--text-dim);
+    text-align:center;
+    pointer-events:none;
+    transition: color .3s;
+  }
+  .core-label b{
+    display:block;
+    font-family:'Orbitron', sans-serif;
+    font-size:13px;
+    color: var(--cyan);
+    letter-spacing:2px;
+    margin-top:4px;
+    transition: color .3s;
+  }
+
+  /* ---------- LOG (hidden — voice-only replies) ---------- */
+  .log{
+    display:none;
+  }
+
+  .entry{ max-width:88%; animation: fadein .25s ease; }
+  @keyframes fadein{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);} }
+  .entry .who{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:9px; letter-spacing:2px;
+    color: var(--text-dim);
+    margin-bottom:3px;
+  }
+  .entry .txt{
+    font-size:15px; line-height:1.4; font-weight:500;
+  }
+  .entry.user{ align-self:flex-end; text-align:right; }
+  .entry.user .who{ color: var(--amber); }
+  .entry.user .txt{ color:var(--text); }
+  .entry.jarvis .who{ color: var(--cyan); }
+  .entry.jarvis .txt{ color: #cfeefc; }
+  .entry.sys .who{ color: var(--text-dim); }
+  .entry.sys .txt{ color: var(--text-dim); font-size:12px; font-family:'IBM Plex Mono',monospace; }
+
+  .empty-hint{
+    margin:auto; text-align:center; color:var(--text-dim);
+    font-family:'IBM Plex Mono', monospace; font-size:12px; letter-spacing:1px;
+    padding: 20px;
+  }
+
+  /* ---------- CONTROLS ---------- */
+  .controls{
+    flex-shrink:0;
+    display:flex; align-items:center; gap:10px;
+    padding: 12px 2px calc(12px + env(safe-area-inset-bottom,0));
+  }
+  #mic-btn{
+    width:48px; height:48px; border-radius:50%;
+    border:1px solid var(--cyan-dim);
+    background: var(--panel);
+    color: var(--cyan);
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0; cursor:pointer;
+    transition: all .2s;
+  }
+  #mic-btn.on{
+    background: radial-gradient(circle, rgba(53,201,240,0.25), transparent 70%);
+    border-color: var(--cyan);
+    box-shadow: 0 0 16px rgba(53,201,240,0.35);
+  }
+  #mic-btn:disabled{ opacity:.3; cursor:not-allowed; }
+  #mic-btn svg{ width:20px; height:20px; }
+
+  #text-input{
+    flex:1;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family:'Rajdhani', sans-serif;
+    font-size:15px;
+    font-weight:500;
+    outline:none;
+  }
+  #text-input::placeholder{ color: var(--text-dim); }
+  #text-input:focus{ border-color: var(--cyan-dim); }
+
+  #send-btn{
+    width:48px; height:48px; border-radius:50%; flex-shrink:0;
+    background: var(--cyan);
+    border:none; color:#04121a;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+  }
+  #send-btn:disabled{ opacity:.3; }
+  #send-btn svg{ width:19px; height:19px; }
+
+  #voice-toggle{
+    position:absolute; top:16px; right:0;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:9px; color:var(--text-dim);
+    letter-spacing:1px;
+    display:none;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">N.E.X.I.S.<small>NEURAL EXECUTIVE INTELLIGENCE SYSTEM</small></div>
+    <div class="header-right">
+      <button id="path-btn" title="Learning path">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      </button>
+      <button id="settings-btn" title="Voice engine settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+      <button id="voice-btn" title="Toggle voice output">
+        <svg class="icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+        <svg class="icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+      </button>
+      <div class="status-pill" id="status-pill"><span class="status-dot"></span><span id="status-text">IDLE</span></div>
+    </div>
+  </header>
+
+  <div id="path-panel">
+    <div class="path-panel-inner">
+      <div class="path-head">
+        <div class="path-title">LEARNING PATH<small>ZERO TO PAID — TRACKED PROGRESS</small></div>
+        <button id="path-close" title="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="path-progress">
+        <div class="path-progress-bar"><div id="path-progress-fill"></div></div>
+        <span id="path-progress-label">0 / 0 COMPLETE</span>
+      </div>
+      <div class="path-list" id="path-list"></div>
+      <div class="path-foot">Ask NEXIS about any step below — it knows exactly where you are.</div>
+    </div>
+  </div>
+
+  <div id="settings-panel">
+    <div class="path-panel-inner">
+      <div class="path-head">
+        <div class="path-title">VOICE ENGINE<small id="voice-engine-status">USING BROWSER VOICE</small></div>
+        <button id="settings-close" title="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="settings-body">
+        <label class="settings-label" for="elevenlabs-key">ELEVENLABS API KEY</label>
+        <input id="elevenlabs-key" type="password" placeholder="Paste your API key" autocomplete="off" />
+        <label class="settings-label" for="elevenlabs-voice">VOICE ID</label>
+        <input id="elevenlabs-voice" type="text" value="Myb1gsDenT3mlMlj7vib" autocomplete="off" />
+        <div class="settings-note">Your key is stored only on this device and sent directly to ElevenLabs when NEXIS speaks — it never passes through us. Get a key at elevenlabs.io. Leave it blank to use the built-in browser voice instead.</div>
+        <div class="settings-actions">
+          <button id="settings-clear">Remove key</button>
+          <button id="settings-save">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="core-wrap">
+    <canvas id="core" width="440" height="440"></canvas>
+    <div class="core-label" id="core-label">SYSTEMS<b id="core-sub">NOMINAL</b></div>
+  </div>
+
+  <div class="log" id="log">
+    <div class="empty-hint" id="empty-hint">— AWAITING INPUT —<br>speak, or type a command below</div>
+  </div>
+
+  <div class="controls">
+    <button id="mic-btn" title="Voice input">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+    </button>
+    <input id="text-input" type="text" placeholder="Type a command…" autocomplete="off" />
+    <button id="send-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+(function(){
+  const STATE = { IDLE:'idle', LISTENING:'listening', PROCESSING:'processing', SPEAKING:'speaking', ERROR:'error' };
+  let state = STATE.IDLE;
+  let micStream = null, analyser = null, audioCtx = null, rafId = null;
+  let amplitude = 0; // 0..1 smoothed
+  let speakingPhase = 0;
+  let history = []; // {role, content}
+
+  const el = {
+    statusPill: document.getElementById('status-pill'),
+    statusText: document.getElementById('status-text'),
+    coreSub: document.getElementById('core-sub'),
+    log: document.getElementById('log'),
+    emptyHint: document.getElementById('empty-hint'),
+    micBtn: document.getElementById('mic-btn'),
+    textInput: document.getElementById('text-input'),
+    sendBtn: document.getElementById('send-btn'),
+    canvas: document.getElementById('core'),
+    voiceBtn: document.getElementById('voice-btn'),
+    pathBtn: document.getElementById('path-btn'),
+    pathPanel: document.getElementById('path-panel'),
+    pathClose: document.getElementById('path-close'),
+    pathList: document.getElementById('path-list'),
+    pathFill: document.getElementById('path-progress-fill'),
+    pathLabel: document.getElementById('path-progress-label'),
+    settingsBtn: document.getElementById('settings-btn'),
+    settingsPanel: document.getElementById('settings-panel'),
+    settingsClose: document.getElementById('settings-close'),
+    settingsSave: document.getElementById('settings-save'),
+    settingsClear: document.getElementById('settings-clear'),
+    keyInput: document.getElementById('elevenlabs-key'),
+    voiceIdInput: document.getElementById('elevenlabs-voice'),
+    engineStatus: document.getElementById('voice-engine-status'),
+  };
+  const ctx2d = el.canvas.getContext('2d');
+
+  // ---------------- Core visualization ----------------
+  let t = 0;
+  function drawCore(){
+    t += 0.016;
+    const W = el.canvas.width, H = el.canvas.height;
+    ctx2d.clearRect(0,0,W,H);
+    const cx = W/2, cy = H/2;
+    const baseR = 150;
+
+    let color = '#35c9f0';
+    if(state===STATE.SPEAKING) color = '#ffb238';
+    if(state===STATE.ERROR) color = '#ff5d5d';
+
+    // breathing pulse for idle, amplitude-driven for listening, fast spin for processing
+    let pulse = 0;
+    if(state===STATE.IDLE) pulse = (Math.sin(t*1.3)+1)/2 * 0.5;
+    else if(state===STATE.LISTENING) pulse = amplitude;
+    else if(state===STATE.PROCESSING) pulse = (Math.sin(t*6)+1)/2 * 0.7 + 0.3;
+    else if(state===STATE.SPEAKING) pulse = (Math.sin(speakingPhase)+1)/2 * 0.8 + 0.2;
+
+    // outer tick ring
+    ctx2d.save();
+    ctx2d.translate(cx, cy);
+    const rot = state===STATE.PROCESSING ? t*2.4 : t*0.15;
+    ctx2d.rotate(rot);
+    const ticks = 60;
+    for(let i=0;i<ticks;i++){
+      const a = (i/ticks) * Math.PI*2;
+      const long = i % 5 === 0;
+      const r1 = baseR + 22;
+      const r2 = r1 + (long? 14: 7);
+      ctx2d.strokeStyle = long ? color : 'rgba(66,201,240,0.35)';
+      ctx2d.lineWidth = long? 2:1;
+      ctx2d.beginPath();
+      ctx2d.moveTo(Math.cos(a)*r1, Math.sin(a)*r1);
+      ctx2d.lineTo(Math.cos(a)*r2, Math.sin(a)*r2);
+      ctx2d.stroke();
+    }
+    ctx2d.restore();
+
+    // mid rotating arc segments
+    ctx2d.save();
+    ctx2d.translate(cx, cy);
+    ctx2d.rotate(-t * (state===STATE.PROCESSING? 1.8 : 0.4));
+    const segCount = 5;
+    for(let i=0;i<segCount;i++){
+      const start = (i/segCount)*Math.PI*2;
+      const len = (Math.PI*2/segCount) * 0.55;
+      ctx2d.strokeStyle = color;
+      ctx2d.globalAlpha = 0.55;
+      ctx2d.lineWidth = 3.5;
+      ctx2d.beginPath();
+      ctx2d.arc(0,0, baseR, start, start+len);
+      ctx2d.stroke();
+    }
+    ctx2d.globalAlpha = 1;
+    ctx2d.restore();
+
+    // inner glowing disc
+    const innerR = 70 + pulse*22;
+    const grad = ctx2d.createRadialGradient(cx,cy, 4, cx,cy, innerR);
+    grad.addColorStop(0, hexA(color, 0.85));
+    grad.addColorStop(0.6, hexA(color, 0.28));
+    grad.addColorStop(1, hexA(color, 0));
+    ctx2d.fillStyle = grad;
+    ctx2d.beginPath();
+    ctx2d.arc(cx,cy, innerR, 0, Math.PI*2);
+    ctx2d.fill();
+
+    // core ring
+    ctx2d.strokeStyle = color;
+    ctx2d.lineWidth = 2;
+    ctx2d.globalAlpha = 0.9;
+    ctx2d.beginPath();
+    ctx2d.arc(cx,cy, baseR* (0.46 + pulse*0.06), 0, Math.PI*2);
+    ctx2d.stroke();
+    ctx2d.globalAlpha = 1;
+
+    // listening/speaking waveform bars radiating
+    if(state===STATE.LISTENING || state===STATE.SPEAKING){
+      const bars = 40;
+      for(let i=0;i<bars;i++){
+        const a = (i/bars)*Math.PI*2;
+        const n = state===STATE.LISTENING
+          ? amplitude * (0.4 + 0.6*Math.abs(Math.sin(i*1.7 + t*4)))
+          : (0.3 + 0.7*Math.abs(Math.sin(i*1.3 + speakingPhase*2)));
+        const r1 = baseR - 30;
+        const r2 = r1 - n*36;
+        ctx2d.strokeStyle = hexA(color, 0.8);
+        ctx2d.lineWidth = 2;
+        ctx2d.beginPath();
+        ctx2d.moveTo(cx+Math.cos(a)*r1, cy+Math.sin(a)*r1);
+        ctx2d.lineTo(cx+Math.cos(a)*r2, cy+Math.sin(a)*r2);
+        ctx2d.stroke();
+      }
+    }
+
+    if(state===STATE.SPEAKING) speakingPhase += 0.25;
+
+    rafId = requestAnimationFrame(drawCore);
+  }
+  function hexA(hex, a){
+    const h = hex.replace('#','');
+    const r = parseInt(h.substring(0,2),16), g = parseInt(h.substring(2,4),16), b = parseInt(h.substring(4,6),16);
+    return `rgba(${r},${g},${b},${a})`;
+  }
+  drawCore();
+
+  // ---------------- State / UI ----------------
+  function setState(s, subLabel){
+    state = s;
+    el.statusPill.classList.remove('speaking','error');
+    if(s===STATE.IDLE){ el.statusText.textContent='IDLE'; el.coreSub.textContent='NOMINAL'; }
+    if(s===STATE.LISTENING){ el.statusText.textContent='LISTENING'; el.coreSub.textContent='LISTENING'; }
+    if(s===STATE.PROCESSING){ el.statusText.textContent='ANALYZING'; el.coreSub.textContent='PROCESSING'; }
+    if(s===STATE.SPEAKING){ el.statusText.textContent='RESPONDING'; el.coreSub.textContent='ONLINE'; el.statusPill.classList.add('speaking'); }
+    if(s===STATE.ERROR){ el.statusText.textContent='ERROR'; el.coreSub.textContent=subLabel||'FAULT'; el.statusPill.classList.add('error'); }
+    el.micBtn.classList.toggle('on', s===STATE.LISTENING);
+  }
+
+  function addEntry(who, text){
+    el.emptyHint.remove();
+    const div = document.createElement('div');
+    div.className = 'entry ' + who;
+    const label = who==='user' ? 'YOU' : who==='jarvis' ? 'NEXIS' : 'SYSTEM';
+    div.innerHTML = `<div class="who">${label}</div><div class="txt"></div>`;
+    div.querySelector('.txt').textContent = text;
+    el.log.appendChild(div);
+    el.log.scrollTop = el.log.scrollHeight;
+    if(who === 'sys') speak(text); // log is hidden, so spoken feedback replaces it
+    return div.querySelector('.txt');
+  }
+
+  // ---------------- Speech synthesis ----------------
+  let voiceEnabled = true;
+  let cachedVoices = [];
+  let audioUnlocked = false;
+  let ttsSettings = { apiKey:'', voiceId:'Myb1gsDenT3mlMlj7vib' };
+  const audioEl = new Audio();
+  const SILENT_WAV = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+
+  function refreshVoices(){
+    if('speechSynthesis' in window){ cachedVoices = window.speechSynthesis.getVoices(); }
+  }
+  if('speechSynthesis' in window){
+    refreshVoices();
+    window.speechSynthesis.onvoiceschanged = refreshVoices;
+  }
+
+  function pickVoice(){
+    const v = cachedVoices.length ? cachedVoices : window.speechSynthesis.getVoices();
+    return v.find(x => /en-GB/i.test(x.lang) && /male/i.test(x.name)) ||
+           v.find(x => /en-GB/i.test(x.lang)) ||
+           v.find(x => /en/i.test(x.lang)) ||
+           v[0];
+  }
+
+  async function loadTtsSettings(){
+    try{
+      const res = await window.storage.get('tts-settings', false);
+      if(res && res.value){ ttsSettings = Object.assign(ttsSettings, JSON.parse(res.value)); }
+    }catch(e){}
+    el.keyInput.value = ttsSettings.apiKey || '';
+    el.voiceIdInput.value = ttsSettings.voiceId || 'Myb1gsDenT3mlMlj7vib';
+    updateEngineStatus();
+  }
+  async function saveTtsSettings(){
+    try{ await window.storage.set('tts-settings', JSON.stringify(ttsSettings), false); }catch(e){}
+  }
+  function updateEngineStatus(){
+    el.engineStatus.textContent = ttsSettings.apiKey ? 'USING ELEVENLABS VOICE' : 'USING BROWSER VOICE';
+  }
+
+  // Mobile browsers (iOS Safari especially) only allow audio to play
+  // reliably if it has been triggered at least once directly inside a user
+  // gesture. We fire a near-silent utterance and a silent audio clip on the
+  // first tap to unlock both engines, so later calls from async API
+  // responses still work.
+  function unlockAudioOnce(){
+    if(audioUnlocked) return;
+    audioUnlocked = true;
+    if('speechSynthesis' in window){
+      const u = new SpeechSynthesisUtterance(' ');
+      u.volume = 0;
+      window.speechSynthesis.speak(u);
+    }
+    try{
+      audioEl.src = SILENT_WAV;
+      audioEl.volume = 0;
+      audioEl.play().then(()=>{ audioEl.pause(); audioEl.volume = 1; }).catch(()=>{});
+    }catch(e){}
+  }
+
+  function speak(text){
+    if(!voiceEnabled){ setState(STATE.IDLE); return; }
+    if(ttsSettings.apiKey){ elevenLabsSpeak(text); }
+    else { browserSpeak(text); }
+  }
+
+  function browserSpeak(text){
+    if(!('speechSynthesis' in window)){ setState(STATE.IDLE); return; }
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = 1.02; u.pitch = 0.85; u.volume = 1;
+    const preferred = pickVoice();
+    if(preferred) u.voice = preferred;
+    u.onstart = () => setState(STATE.SPEAKING);
+    u.onend = () => setState(STATE.IDLE);
+    u.onerror = () => setState(STATE.IDLE);
+    window.speechSynthesis.speak(u);
+  }
+
+  async function elevenLabsSpeak(text){
+    const voiceId = (ttsSettings.voiceId || 'Myb1gsDenT3mlMlj7vib').trim();
+    try{
+      const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'audio/mpeg',
+          'xi-api-key': ttsSettings.apiKey
+        },
+        body: JSON.stringify({
+          text: text,
+          model_id: 'eleven_multilingual_v2',
+          voice_settings: { stability: 0.45, similarity_boost: 0.8 }
+        })
+      });
+      if(!res.ok) throw new Error('ElevenLabs request failed: ' + res.status);
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      audioEl.src = url;
+      audioEl.onplay = () => setState(STATE.SPEAKING);
+      audioEl.onended = () => { setState(STATE.IDLE); URL.revokeObjectURL(url); };
+      audioEl.onerror = () => { setState(STATE.IDLE); URL.revokeObjectURL(url); };
+      await audioEl.play();
+    }catch(err){
+      addEntry('sys', 'ElevenLabs voice unavailable — falling back to browser voice.');
+      browserSpeak(text);
+    }
+  }
+
+  function toggleVoice(){
+    voiceEnabled = !voiceEnabled;
+    el.voiceBtn.classList.toggle('muted', !voiceEnabled);
+    if(!voiceEnabled){
+      if('speechSynthesis' in window) window.speechSynthesis.cancel();
+      audioEl.pause();
+    }
+  }
+
+  // ---------------- Learning path (roadmap) ----------------
+  const ROADMAP = [
+    {phase:'PHASE 1 — LEARN THE BASICS', items:[
+      'Install SoloLearn or open freeCodeCamp',
+      'Complete HTML basics',
+      'Complete CSS basics',
+      'Complete JavaScript basics',
+    ]},
+    {phase:'PHASE 2 — BUILD 3 PRACTICE SITES', items:[
+      'Build practice site 1 (restaurant/food seller)',
+      'Build practice site 2 (salon/barber)',
+      'Build practice site 3 (local shop/service)',
+      'Host all 3 live on GitHub Pages or Netlify',
+    ]},
+    {phase:'PHASE 3 — FIRST REAL CLIENT', items:[
+      'Identify first potential client from a trusted circle',
+      'Send portfolio link + pitch',
+      'Agree on deposit + written terms',
+      'Deliver finished site and get a testimonial',
+    ]},
+    {phase:'PHASE 4 — STEADY INCOME', items:[
+      'Ask happy clients for referrals',
+      'Reach out to more local businesses',
+      'Save toward a secondhand laptop',
+    ]},
+  ];
+  let pathProgress = {}; // { "0-1": true, ... } keyed by phaseIdx-itemIdx
+
+  async function loadProgress(){
+    try{
+      const res = await window.storage.get('roadmap-progress', false);
+      if(res && res.value) pathProgress = JSON.parse(res.value);
+    }catch(e){ pathProgress = {}; }
+    renderPath();
+  }
+  async function saveProgress(){
+    try{ await window.storage.set('roadmap-progress', JSON.stringify(pathProgress), false); }catch(e){}
+  }
+
+  function renderPath(){
+    el.pathList.innerHTML = '';
+    let total = 0, done = 0;
+    ROADMAP.forEach((group, pi)=>{
+      const h = document.createElement('div');
+      h.className = 'path-phase';
+      h.textContent = group.phase;
+      el.pathList.appendChild(h);
+      group.items.forEach((text, ii)=>{
+        total++;
+        const key = pi+'-'+ii;
+        const isDone = !!pathProgress[key];
+        if(isDone) done++;
+        const row = document.createElement('div');
+        row.className = 'path-item' + (isDone ? ' done' : '');
+        row.innerHTML = `<div class="path-check"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="path-item-text">${text}</div>`;
+        row.addEventListener('click', ()=>{
+          pathProgress[key] = !pathProgress[key];
+          saveProgress();
+          renderPath();
+        });
+        el.pathList.appendChild(row);
+      });
+    });
+    el.pathFill.style.width = total ? Math.round((done/total)*100) + '%' : '0%';
+    el.pathLabel.textContent = `${done} / ${total} COMPLETE`;
+  }
+
+  function roadmapSummaryForPrompt(){
+    let lines = [];
+    ROADMAP.forEach((group, pi)=>{
+      group.items.forEach((text, ii)=>{
+        const key = pi+'-'+ii;
+        lines.push(`${pathProgress[key] ? '[done]' : '[ ]'} ${text}`);
+      });
+    });
+    return lines.join('; ');
+  }
+
+  el.pathBtn.addEventListener('click', ()=>{
+    el.pathPanel.classList.add('open');
+    el.pathBtn.classList.add('active');
+  });
+  el.pathClose.addEventListener('click', ()=>{
+    el.pathPanel.classList.remove('open');
+    el.pathBtn.classList.remove('active');
+  });
+  loadProgress();
+
+  // ---------------- Claude API call ----------------
+  async function askNexis(userText){
+    setState(STATE.PROCESSING);
+    const nexisTxt = addEntry('jarvis', '…');
+    history.push({role:'user', content:userText});
+    try{
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method:'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-6',
+          max_tokens: 1000,
+          system: "You are N.E.X.I.S., a poised, dry-witted AI assistant in the style of a highly capable technical aide. Keep responses concise and conversational (2-4 sentences typical, longer only if the request truly needs it) since they will be read aloud. No markdown, no bullet lists, no headers — plain spoken prose only. Be precise, a little understated, occasionally wry, always genuinely useful. The user is following a personal learning roadmap to go from coding beginner to earning money building local business websites, working from a phone with very limited mobile data. Their tracked progress on that roadmap is: " + roadmapSummaryForPrompt() + ". When relevant, ground your answers in exactly where they are on this path, keep suggestions realistic for phone-only, low-data conditions, and be encouraging without being saccharine." + (minimalMode ? " MINIMAL MODE IS ON: reply in 1-3 short sentences maximum, lead with the direct answer first, no extra explanation unless the user explicitly asks for more detail." : ""),
+          messages: history.slice(-12)
+        })
+      });
+      const data = await res.json();
+      let replyText = '';
+      if(data && data.content){
+        replyText = data.content.map(b => b.type==='text' ? b.text : '').join(' ').trim();
+      }
+      if(!replyText){ replyText = "I ran into a snag processing that — could you rephrase?"; }
+      nexisTxt.textContent = replyText;
+      el.log.scrollTop = el.log.scrollHeight;
+      history.push({role:'assistant', content: replyText});
+      speak(replyText);
+    }catch(err){
+      nexisTxt.textContent = 'Connection to core systems failed.';
+      setState(STATE.ERROR, 'LINK DOWN');
+      setTimeout(()=>setState(STATE.IDLE), 2200);
+    }
+  }
+
+  let minimalMode = false;
+
+  function handleSubmit(text){
+    text = (text||'').trim();
+    if(!text) return;
+
+    if(/^\/min\b/i.test(text)){
+      minimalMode = true;
+      const rest = text.replace(/^\/min\b/i, '').trim();
+      el.textInput.value = '';
+      if(!rest){
+        addEntry('sys', 'Minimal-response mode ON — short, direct answers only. Type /normal to turn it off.');
+        return;
+      }
+      addEntry('user', rest);
+      askNexis(rest);
+      return;
+    }
+    if(/^\/normal\b/i.test(text)){
+      minimalMode = false;
+      el.textInput.value = '';
+      addEntry('sys', 'Minimal-response mode OFF — back to normal replies.');
+      return;
+    }
+
+    addEntry('user', text);
+    el.textInput.value = '';
+    askNexis(text);
+  }
+
+  el.sendBtn.addEventListener('click', ()=>{ unlockAudioOnce(); if(greetIfNeeded()) return; handleSubmit(el.textInput.value); });
+  el.textInput.addEventListener('keydown', e=>{ if(e.key==='Enter'){ unlockAudioOnce(); if(greetIfNeeded()) return; handleSubmit(el.textInput.value); } });
+  el.voiceBtn.addEventListener('click', toggleVoice);
+
+  el.settingsBtn.addEventListener('click', ()=>{
+    el.settingsPanel.classList.add('open');
+    el.settingsBtn.classList.add('active');
+  });
+  el.settingsClose.addEventListener('click', ()=>{
+    el.settingsPanel.classList.remove('open');
+    el.settingsBtn.classList.remove('active');
+  });
+  el.settingsSave.addEventListener('click', ()=>{
+    ttsSettings.apiKey = el.keyInput.value.trim();
+    ttsSettings.voiceId = el.voiceIdInput.value.trim() || 'Myb1gsDenT3mlMlj7vib';
+    saveTtsSettings();
+    updateEngineStatus();
+    el.settingsPanel.classList.remove('open');
+    el.settingsBtn.classList.remove('active');
+    addEntry('sys', ttsSettings.apiKey ? 'Voice engine set to ElevenLabs.' : 'Voice engine set to browser default.');
+  });
+  el.settingsClear.addEventListener('click', ()=>{
+    ttsSettings.apiKey = '';
+    el.keyInput.value = '';
+    saveTtsSettings();
+    updateEngineStatus();
+    addEntry('sys', 'ElevenLabs key removed — using browser voice.');
+  });
+  loadTtsSettings();
+
+  // ---------------- Speech recognition + mic amplitude ----------------
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognition = null;
+  let listening = false;
+
+  function isSecureContext(){
+    return window.isSecureContext === true;
+  }
+
+  async function startListening(){
+    if(listening) return;
+    if(!SR){
+      addEntry('sys', 'Voice recognition unsupported in this browser — use text input.');
+      return;
+    }
+    if(!isSecureContext()){
+      addEntry('sys', 'Voice needs a secure connection (https://) to work — opening this file directly (file://) blocks microphone access on most phones. Host it on GitHub Pages or Netlify (both free, both https) and it will work.');
+      return;
+    }
+    try{
+      micStream = await navigator.mediaDevices.getUserMedia({audio:true});
+      audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+      const src = audioCtx.createMediaStreamSource(micStream);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 256;
+      src.connect(analyser);
+      pumpAmplitude();
+    }catch(e){
+      addEntry('sys', 'Microphone permission was blocked (' + (e && e.name ? e.name : 'unknown error') + '). Check your browser\'s site settings and allow microphone access, then try again.');
+      return;
+    }
+
+    recognition = new SR();
+    recognition.lang = 'en-US';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    recognition.onstart = ()=>{ listening = true; setState(STATE.LISTENING); };
+    recognition.onresult = (e)=>{
+      const transcript = e.results[0][0].transcript;
+      handleSubmit(transcript);
+    };
+    recognition.onerror = (e)=>{
+      const reason = e && e.error;
+      let msg = 'Voice recognition error: ' + reason + '.';
+      if(reason === 'not-allowed' || reason === 'service-not-allowed') msg = 'Microphone access was denied. Allow it in your browser\'s site permissions, then tap the mic again.';
+      else if(reason === 'no-speech') msg = 'Didn\'t catch any speech — tap the mic and try again.';
+      else if(reason === 'network') msg = 'Voice recognition needs an internet connection — check your data/WiFi and try again.';
+      else if(reason === 'audio-capture') msg = 'No microphone was found on this device.';
+      addEntry('sys', msg);
+      stopListening();
+    };
+    recognition.onend = ()=>{ stopListening(); };
+    recognition.start();
+  }
+
+  function stopListening(){
+    listening = false;
+    if(recognition){ try{recognition.stop();}catch(e){} }
+    if(micStream){ micStream.getTracks().forEach(tr=>tr.stop()); micStream=null; }
+    if(audioCtx){ try{audioCtx.close();}catch(e){} audioCtx=null; }
+    amplitude = 0;
+    if(state===STATE.LISTENING) setState(STATE.IDLE);
+  }
+
+  function pumpAmplitude(){
+    if(!analyser) return;
+    const data = new Uint8Array(analyser.frequencyBinCount);
+    analyser.getByteFrequencyData(data);
+    const avg = data.reduce((a,b)=>a+b,0)/data.length/255;
+    amplitude += (avg - amplitude)*0.35;
+    if(listening) requestAnimationFrame(pumpAmplitude);
+  }
+
+  let greeted = false;
+  function greetIfNeeded(){
+    if(greeted) return false;
+    greeted = true;
+    const GREETING = "Hello Israel. I am NEXIS. How can I help you today?";
+    addEntry('jarvis', GREETING);
+    speak(GREETING);
+    return true;
+  }
+
+  el.micBtn.addEventListener('click', ()=>{
+    unlockAudioOnce();
+    if(greetIfNeeded()) return;
+    if(listening) stopListening();
+    else startListening();
+  });
+
+  if(!SR){ el.micBtn.disabled = true; el.micBtn.title = 'Voice input unsupported here'; }
+
+  setState(STATE.IDLE);
+})();
+</script>
+</body>
+</html>
